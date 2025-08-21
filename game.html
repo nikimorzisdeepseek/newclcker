@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Битва со слизнем</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'MedievalSharp', cursive;
+            background: linear-gradient(45deg, #1a120b 0%, #2c1e19 50%, #1a120b 100%);
+            color: #f0d6a7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .reset-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(#8b4513, #6b3410);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            font-family: 'MedievalSharp', cursive;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            opacity: 0.7;
+        }
+        
+        .reset-btn:hover {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+        
+        .game-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            height: 70vh;
+            border: 8px double #8b4513;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+        
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: center/cover no-repeat;
+            transition: filter 1.5s ease;
+        }
+        
+        .background.blurred {
+            filter: blur(10px);
+        }
+        
+        .guide-container {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            z-index: 10;
+            transition: all 1s ease;
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+        }
+        
+        .guide-image {
+            width: 220px;
+            height: 260px;
+            background: center/contain no-repeat;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+        
+        .guide-speech {
+            background: rgba(139, 69, 19, 0.95);
+            border: 4px solid #ffd700;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+        }
+        
+        .guide-speech::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            bottom: 30px;
+            border: 10px solid transparent;
+            border-right-color: #ffd700;
+        }
+        
+        .guide-speech::after {
+            content: '';
+            position: absolute;
+            left: -16px;
+            bottom: 30px;
+            border: 8px solid transparent;
+            border-right-color: rgba(139, 69, 19, 0.95);
+        }
+        
+        .guide-container.hidden {
+            opacity: 0;
+            transform: translateY(100px);
+            pointer-events: none;
+        }
+        
+        .guide-text {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            margin-bottom: 20px;
+        }
+        
+        .continue-btn {
+            background: linear-gradient(#ffd700, #daa520);
+            color: #8b4513;
+            border: 2px solid #8b4513;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-family: 'MedievalSharp', cursive;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+        
+        .boss {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 250px;
+            height: 250px;
+            background: center/contain no-repeat;
+            opacity: 0;
+            transition: all 1.5s ease;
+            z-index: 5;
+            animation: slimeFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 25px rgba(0,0,0,0.6));
+            cursor: pointer;
+        }
+        
+        .boss.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .boss.dead {
+            animation: deathAnimation 1s ease-out forwards;
+            cursor: default;
+        }
+        
+        .boss-hp {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #8b4513;
+            border-radius: 10px;
+            padding: 8px 15px;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+            display: none;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .boss-hp.visible {
+            display: block;
+        }
+        
+        .hp-text {
+            color: #ffd700;
+            margin-right: 5px;
+        }
+        
+        .damage-text {
+            position: absolute;
+            color: #ff4444;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            animation: damageFloat 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .click-damage {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: #ffd700;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .click-damage.visible {
+            display: block;
+        }
+        
+        .reset-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(139, 69, 19, 0.95);
+            border: 4px solid #ffd700;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        .reset-confirm.visible {
+            display: block;
+        }
+        
+        .reset-confirm-text {
+            color: #ffd700;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        
+        .reset-confirm-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .reset-confirm-btn {
+            padding: 10px 25px;
+            border: 2px solid #8b4513;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'MedievalSharp', cursive;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-confirm-yes {
+            background: linear-gradient(#ff6b6b, #cc5555);
+            color: white;
+        }
+        
+        .reset-confirm-no {
+            background: linear-gradient(#ffd700, #daa520);
+            color: #8b4513;
+        }
+        
+        .reset-confirm-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes slimeFloat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            25% { transform: translate(-50%, -53%) scale(1.08) rotate(3deg); }
+            50% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            75% { transform: translate(-50%, -53%) scale(1.08) rotate(-3deg); }
+        }
+        
+        @keyframes damageFloat {
+            0% { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% { 
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+        
+        @keyframes deathAnimation {
+            0% { 
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+                filter: drop-shadow(0 10px 25px rgba(0,0,0,0.6));
+            }
+            50% {
+                opacity: 0.5;
+                transform: translate(-50%, -50%) scale(1.2);
+                filter: drop-shadow(0 0 30px rgba(255,0,0,0.8));
+            }
+            100% { 
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+                filter: drop-shadow(0 0 50px rgba(255,0,0,1));
+            }
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .reset-btn {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .guide-container {
+                left: 20px;
+                bottom: 30px;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .guide-image {
+                width: 200px;
+                height: 240px;
+            }
+            
+            .guide-speech {
+                max-width: 300px;
+                margin-left: 0;
+            }
+            
+            .guide-speech::before,
+            .guide-speech::after {
+                left: 50%;
+                bottom: -20px;
+                transform: translateX(-50%) rotate(90deg);
+            }
+            
+            .guide-text {
+                font-size: 1rem;
+            }
+            
+            .boss {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .boss-hp {
+                top: -35px;
+                font-size: 1rem;
+                padding: 6px 12px;
+            }
+            
+            .damage-text {
+                font-size: 1.2rem;
+            }
+            
+            .click-damage {
+                font-size: 1rem;
+                padding: 6px 12px;
+            }
+            
+            .reset-confirm {
+                width: 90%;
+                max-width: 350px;
+                padding: 20px;
+            }
+            
+            .reset-confirm-text {
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .guide-image {
+                width: 150px;
+                height: 180px;
+            }
+            
+            .guide-speech {
+                max-width: 250px;
+                padding: 15px;
+            }
+            
+            .guide-text {
+                font-size: 0.9rem;
+            }
+            
+            .boss {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .continue-btn {
+                padding: 10px 25px;
+                font-size: 1rem;
+            }
+            
+            .boss-hp {
+                top: -30px;
+                font-size: 0.9rem;
+                padding: 5px 10px;
+            }
+            
+            .damage-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="reset-btn" onclick="showResetConfirm()">Сбросить прогресс</button>
+    
+    <div class="game-container">
+        <!-- Фон -->
+        <div class="background blurred" id="background"></div>
+        
+        <!-- Путеводитель с изображением и речью -->
+        <div class="guide-container" id="guide">
+            <div class="guide-image" id="guideImage"></div>
+            <div class="guide-speech">
+                <div class="guide-text" id="guideText">
+                    Приветствую тебя, отважный воин! 🛡️<br>
+                    Твоя главная задача — побеждать боссов и очищать эти земли от тьмы!<br>
+                    Для начала испытай свои силы против зелёного слизня.
+                </div>
+                <button class="continue-btn" id="continueBtn">В бой! ⚔️</button>
+            </div>
+        </div>
+        
+        <!-- Босс -->
+        <div class="boss" id="boss">
+            <div class="boss-hp" id="bossHp">
+                <span class="hp-text">HP:</span><span id="hpValue">100</span>
+            </div>
+        </div>
+        
+        <!-- Урон за клик -->
+        <div class="click-damage" id="clickDamage">
+            Урон: <span id="damageValue">10</span> за клик
+        </div>
+    </div>
+    
+    <!-- Окно подтверждения сброса -->
+    <div class="reset-confirm" id="resetConfirm">
+        <div class="reset-confirm-text">
+            Ты точно хочешь сбросить весь прогресс?<br>
+            Это действие нельзя отменить! ⚠️
+        </div>
+        <div class="reset-confirm-buttons">
+            <button class="reset-confirm-btn reset-confirm-yes" onclick="resetGame()">Да, сбросить</button>
+            <button class="reset-confirm-btn reset-confirm-no" onclick="hideResetConfirm()">Нет, отмена</button>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        let gameState = {
+            bossHp: 100,
+            bossMaxHp: 100,
+            damagePerClick: 10,
+            bossDefeated: false
+        };
+        
+        // Элементы DOM
+        const boss = document.getElementById('boss');
+        const bossHp = document.getElementById('bossHp');
+        const hpValue = document.getElementById('hpValue');
+        const guide = document.getElementById('guide');
+        const guideText = document.getElementById('guideText');
+        const continueBtn = document.getElementById('continueBtn');
+        const clickDamage = document.getElementById('clickDamage');
+        const damageValue = document.getElementById('damageValue');
+        const resetConfirm = document.getElementById('resetConfirm');
+        
+        // Показать подтверждение сброса
+        function showResetConfirm() {
+            resetConfirm.classList.add('visible');
+        }
+        
+        // Скрыть подтверждение сброса
+        function hideResetConfirm() {
+            resetConfirm.classList.remove('visible');
+        }
+        
+        // Полный сброс игры
+        function resetGame() {
+            // Сбрасываем состояние игры
+            gameState = {
+                bossHp: 100,
+                bossMaxHp: 100,
+                damagePerClick: 10,
+                bossDefeated: false
+            };
+            
+            // Очищаем сохранение
+            localStorage.removeItem('slimeClickerSave');
+            
+            // Сбрасываем визуальное состояние
+            resetVisualState();
+            
+            // Скрываем окно подтверждения
+            hideResetConfirm();
+            
+            console.log('Прогресс сброшен!');
+        }
+        
+        // Сброс визуального состояния
+        function resetVisualState() {
+            // Сбрасываем босса
+            boss.classList.remove('visible', 'dead');
+            bossHp.classList.remove('visible');
+            boss.style.cursor = 'pointer';
+            
+            // Сбрасываем путеводитель
+            guide.classList.remove('hidden');
+            document.getElementById('background').classList.add('blurred');
+            
+            // Сбрасываем текст путеводителя
+            guideText.innerHTML = "Приветствую тебя, отважный воин! 🛡️<br>Твоя главная задача — побеждать боссов и очищать эти земли от тьмы!<br>Для начала испытай свои силы против зелёного слизня.";
+            continueBtn.textContent = "В бой! ⚔️";
+            continueBtn.onclick = startBattle;
+            
+            // Скрываем урон за клик
+            clickDamage.classList.remove('visible');
+            
+            // Обновляем отображение HP
+            updateHpDisplay();
+        }
+        
+        // Загрузка сохранения
+        function loadSave() {
+            const save = localStorage.getItem('slimeClickerSave');
+            if (save) {
+                const parsedSave = JSON.parse(save);
+                gameState = { ...gameState, ...parsedSave };
+                
+                if (gameState.bossDefeated) {
+                    showVictoryMessage();
+                }
+            }
+        }
+        
+        // Сохранение игры
+        function saveGame() {
+            localStorage.setItem('slimeClickerSave', JSON.stringify(gameState));
+        }
+        
+        // Загрузка изображений
+        function loadImages() {
+            const background = document.getElementById('background');
+            background.style.backgroundImage = "url('фон1этап.jpg')";
+            
+            const guideImage = document.getElementById('guideImage');
+            guideImage.style.backgroundImage = "url('путеводитель.png')";
+            
+            boss.style.backgroundImage = "url('босс1.png')";
+        }
+        
+        // Начало битвы
+        function startBattle() {
+            guide.classList.add('hidden');
+            document.getElementById('background').classList.remove('blurred');
+            clickDamage.classList.add('visible');
+            
+            setTimeout(() => {
+                boss.classList.add('visible');
+                bossHp.classList.add('visible');
+                updateHpDisplay();
+            }, 1000);
+        }
+        
+        // Обработка клика по боссу
+        function handleBossClick(event) {
+            if (gameState.bossHp <= 0) return;
+            
+            // Наносим урон
+            gameState.bossHp = Math.max(0, gameState.bossHp - gameState.damagePerClick);
+            
+            // Показываем анимацию урона
+            showDamageAnimation(event);
+            
+            // Обновляем отображение HP
+            updateHpDisplay();
+            
+            // Проверяем смерть босса
+            if (gameState.bossHp <= 0) {
+                defeatBoss();
+            }
+            
+            // Сохраняем игру
+            saveGame();
+        }
+        
+        // Анимация урона
+        function showDamageAnimation(event) {
+            const damageText = document.createElement('div');
+            damageText.className = 'damage-text';
+            damageText.textContent = `-${gameState.damagePerClick}`;
+            damageText.style.left = `${event.clientX - boss.getBoundingClientRect().left}px`;
+            damageText.style.top = `${event.clientY - boss.getBoundingClientRect().top}px`;
+            
+            boss.appendChild(damageText);
+            
+            setTimeout(() => {
+                damageText.remove();
+            }, 1000);
+        }
+        
+        // Обновление отображения HP
+        function updateHpDisplay() {
+            hpValue.textContent = gameState.bossHp;
+            damageValue.textContent = gameState.damagePerClick;
+            
+            // Меняем цвет HP в зависимости от количества
+            if (gameState.bossHp < 30) {
+                hpValue.style.color = '#ff4444';
+            } else if (gameState.bossHp < 70) {
+                hpValue.style.color = '#ffa500';
+            } else {
+                hpValue.style.color = '#ff6b6b';
+            }
+        }
+        
+        // Победа над боссом
+        function defeatBoss() {
+            gameState.bossDefeated = true;
+            boss.classList.add('dead');
+            boss.style.cursor = 'default';
+            
+            setTimeout(() => {
+                boss.classList.remove('visible');
+                bossHp.classList.remove('visible');
+                clickDamage.classList.remove('visible');
+                showVictoryMessage();
+                saveGame();
+            }, 1000);
+        }
+        
+        // Сообщение о победе
+        function showVictoryMessage() {
+            guideText.innerHTML = "Поздравляю! Ты победил слизня! 🎉<br>Это только начало твоего пути. В этом мире тебя ждут ещё более сильные противники!";
+            continueBtn.textContent = "Дальше ➡️";
+            continueBtn.onclick = nextStage;
+            
+            guide.classList.remove('hidden');
+            document.getElementById('background').classList.add('blurred');
+        }
+        
+        // Следующий этап (заглушка)
+        function nextStage() {
+            alert("Следующий этап в разработке! 🛠️");
+        }
+        
+        // Обработка ошибок загрузки изображений
+        function handleImageErrors() {
+            const elements = [
+                { id: 'background', defaultBg: 'linear-gradient(45deg, #2c1e19 0%, #3a2921 50%, #2c1e19 100%)' },
+                { id: 'guideImage', defaultBg: '#8b4513', content: '🧙‍♂️' },
+                { id: 'boss', defaultBg: 'transparent', content: '🐌' }
+            ];
+            
+            elements.forEach(item => {
+                const element = document.getElementById(item.id);
+                element.addEventListener('error', function() {
+                    this.style.background = item.defaultBg;
+                    if (item.content) {
+                        this.innerHTML = item.content;
+                        this.style.display = 'flex';
+                        this.style.justifyContent = 'center';
+                        this.style.alignItems = 'center';
+                        this.style.fontSize = '4rem';
+                    }
+                });
+            });
+        }
+        
+        // Инициализация игры
+        function initGame() {
+            loadSave();
+            loadImages();
+            handleImageErrors();
+            
+            continueBtn.onclick = startBattle;
+            boss.addEventListener('click', handleBossClick);
+            
+            // Показываем урон за клик
+            damageValue.textContent = gameState.damagePerClick;
+            
+            // Если босс уже побежден, показываем сообщение о победе
+            if (gameState.bossDefeated) {
+                showVictoryMessage();
+            }
+        }
+        
+        // Запуск при загрузке страницы
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>

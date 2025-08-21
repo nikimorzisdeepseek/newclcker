@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Средневековый Кликер</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap');
+        
+        :root {
+            --base-size: 1vmin;
+            --parchment-color: #f5e8c8;
+            --gold-color: #ffd700;
+            --bronze-color: #8b4513;
+            --text-color: #5c3713;
+            --shadow-color: rgba(0, 0, 0, 0.7);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'MedievalSharp', cursive;
+            background: linear-gradient(45deg, #2c1e19 0%, #3a2921 50%, #2c1e19 100%);
+            color: var(--text-color);
+            text-align: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-shadow: calc(var(--base-size) * 0.2) calc(var(--base-size) * 0.2) calc(var(--base-size) * 0.4) var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+            padding: calc(var(--base-size) * 2);
+            font-size: calc(var(--base-size) * 1.6);
+        }
+        
+        /* Адаптивная каменная текстура */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) calc(var(--base-size) * 0.1), transparent calc(var(--base-size) * 0.1)),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.1) calc(var(--base-size) * 0.1), transparent calc(var(--base-size) * 0.1));
+            background-size: calc(var(--base-size) * 10) calc(var(--base-size) * 10);
+            z-index: -1;
+        }
+        
+        .parchment {
+            background: linear-gradient(var(--parchment-color), #e6d2a5);
+            border: calc(var(--base-size) * 0.8) double var(--bronze-color);
+            border-radius: calc(var(--base-size) * 1.5);
+            padding: calc(var(--base-size) * 5) calc(var(--base-size) * 4);
+            margin: calc(var(--base-size) * 2);
+            max-width: calc(var(--base-size) * 60);
+            width: 90%;
+            position: relative;
+            box-shadow: 0 calc(var(--base-size) * 1) calc(var(--base-size) * 3) rgba(0,0,0,0.5);
+        }
+        
+        /* Адаптивные углы пергамента */
+        .parchment::before,
+        .parchment::after {
+            content: '';
+            position: absolute;
+            width: calc(var(--base-size) * 3);
+            height: calc(var(--base-size) * 3);
+            background: var(--bronze-color);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        .parchment::before {
+            top: calc(var(--base-size) * -1.5);
+            left: calc(var(--base-size) * -1.5);
+        }
+        
+        .parchment::after {
+            bottom: calc(var(--base-size) * -1.5);
+            right: calc(var(--base-size) * -1.5);
+        }
+        
+        h1 {
+            font-size: calc(var(--base-size) * 3.5);
+            margin-bottom: calc(var(--base-size) * 2.5);
+            color: var(--bronze-color);
+            text-transform: uppercase;
+            letter-spacing: calc(var(--base-size) * 0.3);
+            text-shadow: calc(var(--base-size) * 0.2) calc(var(--base-size) * 0.2) calc(var(--base-size) * 0.4) rgba(139, 69, 19, 0.3);
+            line-height: 1.2;
+        }
+        
+        p {
+            font-size: calc(var(--base-size) * 1.6);
+            margin-bottom: calc(var(--base-size) * 4);
+            line-height: 1.6;
+            max-width: calc(var(--base-size) * 50);
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .start-btn {
+            background: linear-gradient(var(--bronze-color), #6b3410);
+            color: var(--gold-color);
+            border: calc(var(--base-size) * 0.4) solid var(--gold-color);
+            padding: calc(var(--base-size) * 2) calc(var(--base-size) * 5);
+            font-size: calc(var(--base-size) * 2);
+            font-family: 'MedievalSharp', cursive;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: calc(var(--base-size) * 0.1) calc(var(--base-size) * 0.1) calc(var(--base-size) * 0.2) #000;
+            margin-top: calc(var(--base-size) * 2);
+            border-radius: calc(var(--base-size) * 1.5);
+            position: relative;
+            overflow: hidden;
+            width: auto;
+            min-width: calc(var(--base-size) * 20);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: calc(var(--base-size) * 1);
+        }
+        
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 calc(var(--base-size) * 2) rgba(255, 215, 0, 0.4);
+        }
+        
+        .start-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Адаптивные декоративные элементы */
+        .decoration {
+            position: absolute;
+            font-size: calc(var(--base-size) * 3);
+            opacity: 0.7;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .sword-left {
+            top: 20%;
+            left: 5%;
+            transform: rotate(-45deg);
+        }
+        
+        .sword-right {
+            top: 20%;
+            right: 5%;
+            transform: rotate(45deg);
+        }
+        
+        .shield {
+            bottom: 10%;
+            left: 8%;
+        }
+        
+        .crown {
+            bottom: 10%;
+            right: 8%;
+        }
+        
+        /* Анимация мерцания */
+        @keyframes glow {
+            0%, 100% { 
+                text-shadow: 0 0 calc(var(--base-size) * 0.5) rgba(255, 215, 0, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 calc(var(--base-size) * 2) rgba(255, 215, 0, 0.8);
+                transform: scale(1.1);
+            }
+        }
+        
+        .scroll-icon {
+            animation: glow 2s infinite;
+            font-size: calc(var(--base-size) * 2);
+        }
+        
+        /* Анимация появления */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(calc(var(--base-size) * 3));
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .parchment {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        /* Портретная ориентация (мобильные) */
+        @media (orientation: portrait) and (max-height: 700px) {
+            :root {
+                --base-size: 1.2vmin;
+            }
+            
+            .parchment {
+                padding: calc(var(--base-size) * 4) calc(var(--base-size) * 3);
+            }
+            
+            h1 {
+                font-size: calc(var(--base-size) * 3);
+            }
+            
+            .decoration {
+                font-size: calc(var(--base-size) * 2.5);
+            }
+        }
+        
+        /* Ландшафтная ориентация */
+        @media (orientation: landscape) and (max-height: 500px) {
+            :root {
+                --base-size: 1vmax;
+            }
+            
+            body {
+                padding: calc(var(--base-size) * 1);
+            }
+            
+            .parchment {
+                max-width: calc(var(--base-size) * 80);
+                padding: calc(var(--base-size) * 3) calc(var(--base-size) * 4);
+            }
+            
+            .decoration {
+                font-size: calc(var(--base-size) * 2);
+            }
+            
+            .sword-left,
+            .sword-right {
+                top: 15%;
+            }
+        }
+        
+        /* Очень маленькие экраны */
+        @media (max-width: 320px) {
+            :root {
+                --base-size: 1.5vmin;
+            }
+            
+            h1 {
+                font-size: calc(var(--base-size) * 2.8);
+            }
+            
+            p {
+                font-size: calc(var(--base-size) * 1.4);
+            }
+            
+            .start-btn {
+                font-size: calc(var(--base-size) * 1.8);
+                padding: calc(var(--base-size) * 1.5) calc(var(--base-size) * 4);
+            }
+        }
+        
+        /* Очень большие экраны */
+        @media (min-width: 1920px) {
+            :root {
+                --base-size: 0.7vmin;
+            }
+        }
+        
+        /* Поддержка темной темы */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --parchment-color: #d4c5a8;
+                --text-color: #4a2f0f;
+            }
+        }
+        
+        /* Поддержка редукции motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration sword-left">⚔️</div>
+    <div class="decoration sword-right">⚔️</div>
+    <div class="decoration shield">🛡️</div>
+    <div class="decoration crown">👑</div>
+    
+    <div class="parchment">
+        <h1>🛡️ Кликорольство 🏰</h1>
+        <p>Добро пожаловать, путник! Сила твоих щелчков определит твою судьбу в этом королевстве. Собери армию, построй замок и стань правителем этих земель!</p>
+        <button class="start-btn" onclick="startGame()">
+            <span class="scroll-icon">📜</span>Начать Битву
+        </button>
+    </div>
+
+    <script>
+        function startGame() {
+            // Плавный переход
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.8s ease';
+            
+            setTimeout(() => {
+                window.location.href = "game.html";
+            }, 800);
+        }
+        
+        // Дополнительная адаптация при изменении размера окна
+        function handleResize() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('load', handleResize);
+        window.addEventListener('orientationchange', handleResize);
+        
+        // Инициализация
+        handleResize();
+    </script>
+</body>
+</html>
